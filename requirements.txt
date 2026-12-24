@@ -1,0 +1,10 @@
+pydantic>=2.7,<3.0
+fastapi>=0.110
+uvicorn>=0.29
+torch>=2.3
+transformers>=4.46
+datasets>=3.0
+peft>=0.13
+trl>=0.12
+bitsandbytes>=0.44
+accelerate>=0.34
