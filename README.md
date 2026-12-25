@@ -2,6 +2,66 @@
 
 End-to-end post-training and evaluation pipeline that fine-tunes an open-weights 7B/8B LLM (default: `Qwen/Qwen2.5-7B-Instruct`) for strict JSON commercial contract clause auditing across UK and US jurisdictions.
 
+## Project Scope
+
+### What is this?
+
+Contract Auditor LLM is a portfolio project that uses artificial intelligence to help review commercial contracts. It analyzes contract text and looks for common clauses that may affect liability, cancellation, renewal, intellectual property, payment, confidentiality, and other business risks.
+
+The project turns a contract excerpt into structured information instead of only producing free-form chat text. It identifies the clause category, risk level, exact supporting quote, short explanation, and suggested review action.
+
+### What does it do?
+
+A person can paste a contract excerpt or upload a plain-text `.txt` file. The system can:
+
+- Identify important contract clauses.
+- Assign a low, medium, high, or critical risk level.
+- Show the exact sentence or phrase supporting each finding.
+- Suggest a practical action for contract review.
+- Highlight findings inside the visible contract text.
+- Detect or infer a governing jurisdiction when available.
+- Return strict JSON that can be reviewed or processed by other software.
+
+The web interface also has pre-computed example results. These instant results work even when the live Hugging Face model is asleep.
+
+### Who is it for?
+
+This project is intended for:
+
+- Small-business owners who want an initial, non-legal review of a contract.
+- Contract managers and legal operations teams who need a fast first-pass screening tool.
+- Developers and ML engineers learning dataset preparation, fine-tuning, evaluation, and model deployment.
+- Recruiters and evaluators reviewing an end-to-end machine-learning portfolio project.
+
+This tool is **not** a lawyer and does not replace professional legal advice or final legal review.
+
+### How does it work?
+
+The project has four main stages:
+
+1. **Prepare the contract data**
+
+   Contract examples are cleaned and split into manageable chunks. Lawyer-labeled CUAD clauses are mapped into a strict `ContractAudit` format. The system keeps only exact source quotes that appear in the visible contract text.
+
+2. **Fine-tune the language model**
+
+   A Qwen 2.5 model is trained with:
+   - **Supervised Fine-Tuning (SFT)** to learn the correct audit structure.
+   - **QLoRA** to train efficiently on one GPU.
+   - **Direct Preference Optimization (DPO)** to prefer good audit answers over malformed or misleading answers.
+
+3. **Deploy the model**
+
+   The trained model is merged and exposed through a Hugging Face ZeroGPU Space. The live model receives contract text and returns a validated audit.
+
+4. **Use the web interface**
+
+   The Next.js dashboard sends contract text through a server API route to the Hugging Face Space. It validates the response and displays findings, risk badges, highlighted quotes, jurisdiction, and raw JSON.
+
+### Important limitation
+
+The model may miss clauses, misunderstand context, or assign an incorrect risk level. Users should verify important findings with a qualified legal professional and should not rely on this demo as the sole basis for signing or rejecting a contract.
+
 ## Pipeline Stages
 
 1. **Schema-Validated Dataset Builder (`schemas.py`, `prepare_dataset.py`)**
