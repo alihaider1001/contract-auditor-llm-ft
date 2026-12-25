@@ -29,17 +29,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--grad-accum", type=int, default=8)
     parser.add_argument("--max-length", type=int, default=2048)
-    parser.add_argument("--max-prompt-length", type=int, default=1024)
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
 
+    use_bf16 = (
+        torch.cuda.is_available()
+        and torch.cuda.get_device_capability() >= (8, 0)
+    )
     bnb_config = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
+        bnb_4bit_compute_dtype=torch.bfloat16 if use_bf16 else torch.float16,
         bnb_4bit_use_double_quant=True,
     )
 
@@ -72,7 +75,7 @@ def main() -> None:
         learning_rate=args.lr,
         beta=args.beta,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.1,
+        warmup_steps=10,
         logging_steps=10,
         eval_strategy="steps",
         eval_steps=25,
@@ -80,9 +83,8 @@ def main() -> None:
         save_steps=25,
         save_total_limit=2,
         max_length=args.max_length,
-        max_prompt_length=args.max_prompt_length,
-        bf16=torch.cuda.is_bf16_supported(),
-        fp16=not torch.cuda.is_bf16_supported(),
+        bf16=use_bf16,
+        fp16=not use_bf16,
         report_to="none",
     )
 

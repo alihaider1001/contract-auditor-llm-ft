@@ -70,14 +70,17 @@ python serve_demo.py --base-url http://localhost:8000/v1 --model served-model
 # POST {"contract_text":"..."} to http://127.0.0.1:8000/audit; check /health for status.
 ```
 
-## Benchmark Table (populate from `evaluate.py` runs)
+## Training Dataset and Held-Out Evaluation
 
-| Model | JSON Pass Rate | Clause F1 | Risk Accuracy | p95 Latency | Cost / 10k Calls |
-| --- | --- | --- | --- | --- | --- |
-| Base Qwen2.5-7B-Instruct | _run eval_ | _run eval_ | _run eval_ | _run eval_ | _run eval_ |
-| Qwen2.5-7B SFT (QLoRA) | _run eval_ | _run eval_ | _run eval_ | _run eval_ | _run eval_ |
-| Qwen2.5-7B SFT + DPO | _run eval_ | _run eval_ | _run eval_ | _run eval_ | _run eval_ |
-| Frontier API Baseline | _run eval_ | _run eval_ | _run eval_ | _run eval_ | _run eval_ |
+The CUAD training corpus was rebalanced from **7,127 raw chunks** to **1,187 rows**: **1,007 positive** clause-bearing chunks plus **180 seeded empty hard negatives**. The resulting deterministic split is **951 train / 118 validation / 118 evaluation**.
+
+Held-out benchmark results use **n=118** and strict schema evaluation with **no fence stripping**. The SFT checkpoint is recommended. DPO is an ablation: it has faster p95 latency, but slightly lower Clause F1 and risk accuracy; easy synthetic format negatives saturated `rewards/accuracies` at `1.0`.
+
+| Model | n | JSON Pass | Clause F1 | Risk Accuracy | p95 Latency |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base Qwen2.5-7B-Instruct | 118 | 0.0% | 0.0 | 0.0% | 37,862.1 ms |
+| Qwen2.5-7B SFT (QLoRA) — recommended checkpoint | 118 | 99.15% | 0.8194 | 68.64% | 31,923.0 ms |
+| Qwen2.5-7B SFT + DPO — ablation | 118 | 99.15% | 0.7407 | 61.02% | 30,389.9 ms |
 
 ## Engineering Safeguards
 

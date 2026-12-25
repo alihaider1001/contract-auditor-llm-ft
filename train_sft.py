@@ -26,7 +26,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--grad-accum", type=int, default=8)
-    parser.add_argument("--max-seq-len", type=int, default=2048)
+    parser.add_argument("--max-length", "--max-seq-len", dest="max_length", type=int, default=2048)
     parser.add_argument("--lora-r", type=int, default=16)
     parser.add_argument("--lora-alpha", type=int, default=32)
     return parser.parse_args()
@@ -44,10 +44,14 @@ def format_messages(example, tokenizer):
 def main() -> None:
     args = parse_args()
 
+    use_bf16 = (
+        torch.cuda.is_available()
+        and torch.cuda.get_device_capability() >= (8, 0)
+    )
     bnb_config = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
+        bnb_4bit_compute_dtype=torch.bfloat16 if use_bf16 else torch.float16,
         bnb_4bit_use_double_quant=True,
     )
 
@@ -99,16 +103,16 @@ def main() -> None:
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.05,
+        warmup_steps=10,
         logging_steps=10,
         eval_strategy="steps",
         eval_steps=50,
         save_strategy="steps",
         save_steps=50,
         save_total_limit=2,
-        bf16=torch.cuda.is_bf16_supported(),
-        fp16=not torch.cuda.is_bf16_supported(),
-        max_seq_length=args.max_seq_len,
+        bf16=use_bf16,
+        fp16=not use_bf16,
+        max_length=args.max_length,
         dataset_text_field="text",
         report_to="none",
     )
