@@ -6,3 +6,7 @@ outputs/
 .venv/
 *.gguf
 *.safetensors
+node_modules/
+.next/
+out/
+*.tsbuildinfo

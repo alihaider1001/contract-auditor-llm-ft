@@ -70,6 +70,17 @@ python serve_demo.py --base-url http://localhost:8000/v1 --model served-model
 # POST {"contract_text":"..."} to http://127.0.0.1:8000/audit; check /health for status.
 ```
 
+## Web Demo
+
+The dark-mode Next.js interface connects to the Hugging Face ZeroGPU Space through a server-side API route. Start it locally with:
+
+```bash
+npm install
+npm run dev
+```
+
+Set `HF_SPACE_ID` in `.env.local` only if you want to use a Space other than `ali1001/contract-auditor-api`. Plain-text uploads are normalized and split into 3,500-character chunks with 300-character overlap.
+
 ## Training Dataset and Held-Out Evaluation
 
 The CUAD training corpus was rebalanced from **7,127 raw chunks** to **1,187 rows**: **1,007 positive** clause-bearing chunks plus **180 seeded empty hard negatives**. The resulting deterministic split is **951 train / 118 validation / 118 evaluation**.
