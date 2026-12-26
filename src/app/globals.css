@@ -1,9 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  background: #09090b;
-  color: #f4f4f5;
+  color-scheme: light;
+  --paper: #faf9f6;
+  --white: #ffffff;
+  --line: #e6e3dc;
+  --ink: #111c2d;
+  --slate: #525866;
+  --muted: #83868d;
+  background: var(--paper);
+  color: var(--ink);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -15,11 +21,9 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% -18%, rgb(39 39 42 / 45%), transparent 48%),
-    #09090b;
-  color: #f4f4f5;
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-inter), sans-serif;
 }
 
 button,
@@ -29,31 +33,172 @@ select {
 }
 
 ::selection {
-  background: rgb(16 185 129 / 35%);
-  color: #ecfdf5;
+  background: #dce5ee;
+  color: var(--ink);
 }
 
 .scrollbar-thin {
-  scrollbar-color: #3f3f46 #18181b;
+  scrollbar-color: #c9c6be #f5f4f0;
   scrollbar-width: thin;
 }
 
+.serif {
+  font-family: var(--font-newsreader), Georgia, serif;
+}
+
+.mono {
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+
+.page-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -28%, rgb(255 255 255 / 90%), transparent 47%),
+    var(--paper);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid rgb(230 227 220 / 88%);
+  background: rgb(255 255 255 / 90%);
+  backdrop-filter: blur(16px);
+}
+
+.surface {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgb(17 28 45 / 4%), 0 8px 26px rgb(17 28 45 / 3%);
+}
+
+.risk-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.risk-low {
+  border-color: #c8f3df;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.risk-medium {
+  border-color: #f7e9bc;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.risk-high {
+  border-color: #f8d7dc;
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.risk-critical {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.finding-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 15px 16px 14px 19px;
+}
+
+.finding-card::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--finding-color, #b9c9dc);
+  content: "";
+}
+
+.recommended-block {
+  border: 1px solid #e8ebef;
+  border-radius: 9px;
+  background: #f7f8fa;
+}
+
+.highlight-paper {
+  background:
+    linear-gradient(rgb(255 255 255 / 84%), rgb(255 255 255 / 84%)),
+    repeating-linear-gradient(0deg, #f8f6f1 0 31px, #ebe8e1 32px);
+}
+
 .risk-highlight-low {
-  background: rgb(16 185 129 / 22%);
-  box-shadow: inset 0 -1px 0 rgb(52 211 153 / 75%);
+  border-radius: 3px;
+  background: #d9f3e7;
+  box-shadow: inset 0 -1px 0 #83c7a8;
+  color: #064e3b;
 }
 
 .risk-highlight-medium {
-  background: rgb(245 158 11 / 20%);
-  box-shadow: inset 0 -1px 0 rgb(251 191 36 / 75%);
+  border-radius: 3px;
+  background: #f8edc8;
+  box-shadow: inset 0 -1px 0 #dfc06c;
+  color: #713f12;
 }
 
 .risk-highlight-high {
-  background: rgb(249 115 22 / 20%);
-  box-shadow: inset 0 -1px 0 rgb(251 146 60 / 75%);
+  border-radius: 3px;
+  background: #f9dfe4;
+  box-shadow: inset 0 -1px 0 #dd9aa8;
+  color: #881337;
 }
 
 .risk-highlight-critical {
-  background: rgb(239 68 68 / 22%);
-  box-shadow: inset 0 -1px 0 rgb(248 113 113 / 80%);
+  border-radius: 3px;
+  background: #fee2e2;
+  box-shadow: inset 0 -1px 0 #fca5a5;
+  color: #7f1d1d;
+}
+
+.risk-low-stripe {
+  --finding-color: #38a879;
+}
+
+.risk-medium-stripe {
+  --finding-color: #d6a52c;
+}
+
+.risk-high-stripe {
+  --finding-color: #c64b67;
+}
+
+.risk-critical-stripe {
+  --finding-color: #c63d3d;
+}
+
+.focus-ring:focus-visible {
+  outline: 3px solid rgb(17 28 45 / 18%);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1023px) {
+  .workspace-column {
+    min-height: auto !important;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 1024px) {
+  .workspace-card {
+    min-height: 470px !important;
+  }
+
+  .document-editor {
+    min-height: 215px !important;
+  }
 }
